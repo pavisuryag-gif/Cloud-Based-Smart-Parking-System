@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Reserve {{ slot.slot_number }}{% endblock %}{% block content %}
+<div class="auth-card mx-auto"><h1 class="h3">Reserve {{ slot.slot_number }}</h1><p class="text-secondary">{{ slot.vehicle_type }} · Zone {{ slot.zone }} · ₹{{ '%.2f'|format(slot.hourly_rate) }}/hour</p>
+<form method="post"><label class="form-label">Entry date and time</label><input class="form-control mb-3" type="datetime-local" name="start_time" required>
+<label class="form-label">Expected exit date and time</label><input class="form-control mb-3" type="datetime-local" name="end_time" required>
+<div class="alert alert-info small">Estimated fee uses a minimum of one hour and rounds partial hours up. Final charges may differ if actual entry/exit is tracked.</div>
+<button class="btn btn-primary w-100">Confirm reservation</button><a class="btn btn-link w-100 mt-2" href="{{ url_for('dashboard') }}">Back</a></form></div>{% endblock %}

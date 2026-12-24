@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Online Payment{% endblock %}{% block content %}
+<div class="auth-card mx-auto"><h1 class="h3">Online payment</h1><p>Booking <strong>{{ booking.reference }}</strong> · Slot {{ booking.slot_number }}</p><p class="h4">Amount: ₹{{ '%.2f'|format(amount) }}</p><p class="small text-secondary">Razorpay checkout. Use test-mode credentials while developing.</p>
+<form id="payment-form" method="post" action="{{ url_for('verify_payment') }}"><input type="hidden" name="booking_id" value="{{ booking.id }}"><input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id"><input type="hidden" name="razorpay_order_id" id="razorpay_order_id"><input type="hidden" name="razorpay_signature" id="razorpay_signature"><button type="button" class="btn btn-primary w-100" id="pay-button">Pay ₹{{ '%.2f'|format(amount) }} with Razorpay</button></form>
+<a class="btn btn-link w-100 mt-2" href="{{ url_for('dashboard') }}">Back to dashboard</a></div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+document.getElementById('pay-button').addEventListener('click', function () {
+  const options = {key: {{ key_id|tojson }}, amount: {{ (amount * 100)|int }}, currency: 'INR', name: 'SmartPark', description: 'Parking booking {{ booking.reference }}', order_id: {{ order_id|tojson }},
+    handler: function (response) {
+      document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+      document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+      document.getElementById('razorpay_signature').value = response.razorpay_signature;
+      document.getElementById('payment-form').submit();
+    }, theme: {color: '#0d6efd'}};
+  new Razorpay(options).open();
+});
+</script>{% endblock %}
